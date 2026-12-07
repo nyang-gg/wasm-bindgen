@@ -60,9 +60,14 @@ fn args_are_optional(name: &str) -> bool {
     name == "__wbindgen_thread_destroy"
 }
 
-pub fn interface(module: &Module) -> Result<String, Error> {
+/// The members of the `InitOutput` type. `internal_exports: false` leaves out wasm-bindgen's own
+/// glue exports (nyang, see `Bindgen::omit_internal_export_types`).
+pub fn interface(module: &Module, internal_exports: bool) -> Result<String, Error> {
     let mut exports = String::new();
     module_export_types(module, |name, ty| {
+        if !internal_exports && is_glue_export(name) {
+            return;
+        }
         if name.contains(':') {
             // This can happen when `name` is namespaced, like `__wbgt__reference_test::foo`.
             // We should quote the name, as : is not valid in TypeScript identifiers.
@@ -72,6 +77,12 @@ pub fn interface(module: &Module) -> Result<String, Error> {
         }
     });
     Ok(exports)
+}
+
+/// An export wasm-bindgen adds for its own glue: the prefixes it reserves for the names it makes
+/// up, such as `__wbindgen_export2` and `__wasm_bindgen_func_elem_1555`.
+fn is_glue_export(name: &str) -> bool {
+    name.starts_with("__wbindgen_") || name.starts_with("__wasm_bindgen_")
 }
 
 pub fn typescript(module: &Module) -> Result<String, Error> {

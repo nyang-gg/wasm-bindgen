@@ -38,6 +38,7 @@ pub struct Bindgen {
     remove_name_section: bool,
     remove_producers_section: bool,
     omit_default_module_path: bool,
+    omit_internal_export_types: bool,
     ts_typed_array_buffers: bool,
     emit_start: bool,
     externref: bool,
@@ -122,6 +123,7 @@ impl Bindgen {
             multi_value,
             encode_into: EncodeInto::Test,
             omit_default_module_path: true,
+            omit_internal_export_types: false,
             ts_typed_array_buffers: false,
             split_linked_modules: false,
             generate_reset_state: false,
@@ -313,6 +315,15 @@ impl Bindgen {
 
     pub fn omit_default_module_path(&mut self, omit_default_module_path: bool) -> &mut Bindgen {
         self.omit_default_module_path = omit_default_module_path;
+        self
+    }
+
+    /// nyang: leave wasm-bindgen's own glue exports (`__wbindgen_*`, `__wasm_bindgen_*`) out of the
+    /// `InitOutput` type. Their names follow internal order and function indices, so they change with
+    /// any code change; a checked-in `.d.ts` then shows only the module's own API changing. The
+    /// generated JavaScript is the same.
+    pub fn omit_internal_export_types(&mut self, omit: bool) -> &mut Bindgen {
+        self.omit_internal_export_types = omit;
         self
     }
 

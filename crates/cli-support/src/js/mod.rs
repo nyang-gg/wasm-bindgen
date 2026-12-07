@@ -1265,7 +1265,8 @@ impl<'a> Context<'a> {
         if matches!(self.config.mode, OutputMode::Emscripten) {
             return Ok("".to_string());
         }
-        let output = crate::wasm2es6js::interface(self.module)?;
+        let output =
+            crate::wasm2es6js::interface(self.module, !self.config.omit_internal_export_types)?;
 
         let (memory_doc, memory_param) = if has_memory {
             (
@@ -1360,7 +1361,8 @@ impl<'a> Context<'a> {
 
     /// Generate TypeScript definitions for Node.js targets with threads/atomics enabled.
     fn ts_for_node_atomics(&self) -> Result<String, Error> {
-        let output = crate::wasm2es6js::interface(self.module)?;
+        let output =
+            crate::wasm2es6js::interface(self.module, !self.config.omit_internal_export_types)?;
 
         Ok(format!(
             r#"

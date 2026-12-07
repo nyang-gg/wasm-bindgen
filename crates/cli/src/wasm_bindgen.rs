@@ -97,6 +97,12 @@ struct Args {
     omit_default_module_path: bool,
     #[arg(
         long,
+        help = "Leave wasm-bindgen's own glue exports (`__wbindgen_*`, `__wasm_bindgen_*`) out of the \
+        `InitOutput` TypeScript type"
+    )]
+    omit_internal_export_types: bool,
+    #[arg(
+        long,
         help = "Split linked modules out into their own files. Recommended if possible.\n\
                 If a bundler is used, it needs to be set up accordingly."
     )]
@@ -186,6 +192,7 @@ fn rmain(args: &Args) -> Result<(), Error> {
         .typescript(!args.no_typescript)
         .omit_imports(args.omit_imports)
         .omit_default_module_path(args.omit_default_module_path)
+        .omit_internal_export_types(args.omit_internal_export_types)
         .split_linked_modules(args.split_linked_modules)
         .ts_typed_array_buffers(args.ts_typed_array_buffers)
         .reference_types(args.reference_types)
